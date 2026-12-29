@@ -1,0 +1,36 @@
+name: integration
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  raise-reader-prefix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Vim
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y vim
+
+      - name: Install Neovim (stable release)
+        run: |
+          curl -fsSL -o nvim.tar.gz \
+            https://github.com/neovim/neovim/releases/download/stable/nvim-linux-x86_64.tar.gz
+          tar -xzf nvim.tar.gz
+          echo "$PWD/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"
+
+      - name: Show versions
+        run: |
+          vim --version | head -1
+          nvim --version | head -1
+
+      - name: Run raise integration tests
+        run: test/raise_reader_prefix.sh -v
