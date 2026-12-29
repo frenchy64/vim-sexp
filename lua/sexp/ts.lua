@@ -491,6 +491,12 @@ function M.nearest_bracket(closing, open_re, close_re)
           -- Assumption: No multibyte macro chars
           local macro_end = vim.fn['sexp#current_macro_character_terminal'](1)
           cs = macro_end[3]
+          -- Reader-conditional markers ('?' or '?@' right after '#') are not macro chars, so
+          -- step over them too; otherwise '#?(...)' is not seen as a bracketed form.
+          local line_text = vim.api.nvim_buf_get_lines(0, rs, rs + 1, false)[1] or ''
+          if line_text:sub(cs, cs) == '#' and line_text:sub(cs + 1, cs + 1) == '?' then
+            cs = cs + (line_text:sub(cs + 2, cs + 2) == '@' and 2 or 1)
+          end
           spos.c = cs
           -- Set ch to candidate open bracket for subsequent matching.
           ch = vim.api.nvim_buf_get_text(0, rs, cs, rs, cs + 1, {})[1]

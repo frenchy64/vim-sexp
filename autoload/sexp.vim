@@ -551,6 +551,13 @@ function! sexp#current_element_terminal(end)
         else
             let include_macro_characters = 0
             let macro_tail = s:current_macro_character_terminal(1)
+            " Reader-conditional markers ('?' or '?@' right after '#') are not macro chars
+            " in the table, so extend the macro run over them: '#?(...)' is one element.
+            let rc = matchstr(strpart(getline(macro_tail[1]), macro_tail[2]), '^?@\=')
+            if !empty(rc) && getline(macro_tail[1])[macro_tail[2] - 1] ==# '#'
+                let macro_tail = [macro_tail[0], macro_tail[1],
+                    \ macro_tail[2] + len(rc), macro_tail[3]]
+            endif
             let elem_char = getline(macro_tail[1])[macro_tail[2]]
             " Note: Don't treat ') as valid quoted form.
             " Rationale: Safest thing is to treat the `'` as a malformed/incomplete
@@ -568,6 +575,14 @@ function! sexp#current_element_terminal(end)
         let pos = s:current_atom_terminal(a:end)
     endif
 
+    " A head element that directly follows a reader-conditional marker ('#?' or '#?@') owns
+    " the marker: e.g., '(' of '#?(...)' starts at the '#', so the whole form is the element.
+    if !a:end && pos[1] > 0 && pos[2] > 1
+        let rc = matchstr(strpart(getline(pos[1]), 0, pos[2] - 1), '#?@$\|#?$')
+        if !empty(rc)
+            let pos = [pos[0], pos[1], pos[2] - len(rc), pos[3]]
+        endif
+    endif
     if !include_macro_characters || pos[1] < 1 || pos[2] <= 1
         return pos
     else
@@ -7323,6 +7338,18 @@ endfunction
 " Postcondition: Visual marks have been adjusted to reflect raised target to ensure that
 " next iteration has the information it needs. (This approach obviates the need for state
 " dict and calls to *__init() and *__update() functions.)
+" Extend a list's start position backwards over reader-macro prefixes (#, #?, #?@), so
+" that the prefix is replaced along with the list rather than left behind.
+" Example: the '#' in '#(%)' and the '#?' in '#?(:clj x)' are part of the list.
+function! s:reader_prefix_start(pos)
+    let before = strpart(getline(a:pos[1]), 0, a:pos[2] - 1)
+    let prefix = matchstr(before, '#?@$\|#?$\|#$')
+    if empty(prefix)
+        return a:pos
+    endif
+    return [a:pos[0], a:pos[1], a:pos[2] - len(prefix), a:pos[3]]
+endfunction
+
 function! sexp#raise(state, mode, func, ...)
     " Before deleting anything, be sure there's a parent list by moving to start of visual
     " range and looking for nearest open.
@@ -7338,6 +7365,20 @@ function! sexp#raise(state, mode, func, ...)
     call s:select_current_marks(a:mode)
     normal! d
     call sexp#select_current_list('n', 0, 0, 1)
+    " Include any reader-macro prefix in the replaced range. Only leave visual mode when
+    " the range actually changes, since the paste below relies on the live selection.
+    if mode() ==? 'v'
+        let [ls, le] = sexp#compare_pos(getpos('v'), getpos('.')) <= 0
+            \ ? [getpos('v'), getpos('.')] : [getpos('.'), getpos('v')]
+    else
+        let [ls, le] = [getpos("'<"), getpos("'>")]
+    endif
+    let ps = s:reader_prefix_start(ls)
+    if ps != ls
+        normal! \<Esc>
+        call s:set_visual_marks([ps, le])
+        call s:select_current_marks('n')
+    endif
     normal! p
     " Set marks around raised target (pasted text).
     call s:set_visual_marks([getpos("'["), getpos("']")])
