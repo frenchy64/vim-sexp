@@ -1,4 +1,4 @@
-# Raise regression cases for test/raise_reader_prefix.sh.
+# Raise regression cases for tests/raise_runner.sh.
 # One case per line: name | input line | cursor search pattern | normal keys | expected output
 # Keys: \o = raise list (sexp_raise_list), \O = raise element (sexp_raise_element).
 # Lines starting with # and blank lines are ignored.

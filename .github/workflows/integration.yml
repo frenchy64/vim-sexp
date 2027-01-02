@@ -32,5 +32,5 @@ jobs:
           vim --version | head -1
           nvim --version | head -1
 
-      - name: Run raise regression tests
-        run: test/raise.sh -v
+      - name: Run all tests
+        run: ./test.sh -v
