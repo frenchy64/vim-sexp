@@ -1,0 +1,9 @@
+# Cursor insertion cases for tests/keys_runner.sh.
+# One case per line: name | input line | cursor search pattern | normal keys | expected output
+# Keys: \h = insert at list head (sexp_insert_at_list_head), \l = insert at list tail (sexp_insert_at_list_tail).
+# Lines starting with # and blank lines are ignored.
+insert at list head|(a b c)|b|\hx|(x a b c)
+insert at list head cursor on element|(a b)|a|\hx|(x a b)
+insert at list tail|(a b c)|b|\l x|(a b c x)
+insert at list tail cursor on open bracket|(a b)|(|\lx|(a bx)
+insert at list tail empty list|()|(|\l x|( x)

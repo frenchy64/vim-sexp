@@ -1,0 +1,18 @@
+# Text object cases for tests/keys_runner.sh.
+# One case per line: name | input line | cursor search pattern | normal keys | expected output
+# Keys: a/i prefix = outer/inner; f = list, F = top-level list, e = element, s = string,
+# c/C = child head/tail, with d (delete) as the operator.
+# Lines starting with # and blank lines are ignored.
+delete outer list|(a (b c) d)|c|daf|(a  d)
+delete inner list|(a (b c) d)|c|dif|(a () d)
+delete inner element|(a bcd e)|c|die|(a  e)
+delete outer element|(a bcd e)|c|dae|(a e)
+delete outer string|(a "x y" b)|x|das|(a  b)
+delete inner string|(a "x y" b)|x|dis|(a "" b)
+delete inner top level list|(x (a b)) (y)|b|diF|() (y)
+delete outer top level list|(x (a b)) (y)|b|daF| (y)
+delete inner child head|(a b c)|b|dic|( b c)
+delete inner child tail|(a b c)|b|diC|(a b )
+delete outer child head|(a b c)|b|dac|(b c)
+delete outer child tail|(a b c)|b|daC|(a b)
+delete two outer elements|(a b c d)|b|d2ae|(a d)

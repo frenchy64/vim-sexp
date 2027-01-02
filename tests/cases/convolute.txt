@@ -1,0 +1,6 @@
+# Convolute cases for tests/keys_runner.sh.
+# One case per line: name | input line | cursor search pattern | normal keys | expected output
+# Keys: \? = convolute (sexp_convolute).
+# Lines starting with # and blank lines are ignored.
+convolute|(a (b c d) e)|c|\?|(b (a c d e))
+convolute count 2|(a (b (c d e)) f)|d|2\?|(c (a (b d e) f))

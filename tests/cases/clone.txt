@@ -1,0 +1,9 @@
+# Clone cases for tests/keys_runner.sh.
+# One case per line: name | input line | cursor search pattern | normal keys | expected output
+# Keys: \c = clone list (sexp_clone_list), \C = clone element (sexp_clone_element).
+# Lines starting with # and blank lines are ignored.
+clone element|(a b c)|b|\C|(a b b c)
+clone element count 2|(a b c)|b|2\C|(a b b b c)
+clone element at end|(a b c)|c|\C|(a b c c)
+clone list|(a (b c) d)|c|\c|(a (b c) (b c) d)
+clone list count 2|(a (b c) d)|c|2\c|(a (b c) (b c) (b c) d)

@@ -21,6 +21,7 @@ trap 'rm -rf "$WORK"' EXIT
 cat > "$WORK/init.vim" <<INIT
 set nocompatible
 filetype plugin indent on
+syntax on
 let g:sexp_filetypes = 'lisp,scheme,clojure,fennel'
 set rtp^=$ROOT
 runtime plugin/sexp.vim
@@ -51,6 +52,16 @@ for ((i = 0; i < n_cases; i++)); do
   printf '%s\n' "${inputs[$i]}" > "$WORK/case_$i.clj"
 done
 
+# vim_dq <keys> -> double-quoted vimscript string literal. Backslashes are literal
+# (so \o stays \o), and <Name> key notation (e.g. <M-j>) becomes a special key.
+vim_dq() {
+  local s=$1
+  s=${s//\\/\\\\}
+  s=${s//\"/\\\"}
+  s=$(printf '%s' "$s" | sed -E 's/<(M-[^>]+|[A-Za-z0-9-]+)>/\\<\1>/g')
+  printf '"%s"' "$s"
+}
+
 # build_script <script-path> <out-prefix>
 # Emits one block per case: reload the input, set the filetype, run the search
 # and keys, then write the buffer to the case's output file.
@@ -65,7 +76,7 @@ build_script() {
       echo "silent! set ft=clojure"
       echo "try"
       echo "  call search($(vim_quote "${pats[$i]}"),'c')"
-      echo "  execute 'normal ' . $(vim_quote "${keyseqs[$i]}")"
+      echo "  execute 'normal ' . $(vim_dq "${keyseqs[$i]}")"
       echo "catch"
       echo "endtry"
       echo "silent execute 'write!' fnameescape($(vim_quote "$out"))"

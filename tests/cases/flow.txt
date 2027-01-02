@@ -1,0 +1,13 @@
+# Flow cases for tests/keys_runner.sh.
+# One case per line: name | input line | cursor search pattern | normal keys | expected output
+# Keys: <M-]> <M-[> <M-{> <M-}> = list flow; <M-S-b> <M-S-w> <M-S-g> <M-S-e> = leaf flow.
+# Each flow command is followed by x to delete the character it lands on.
+# Lines starting with # and blank lines are ignored.
+flow next open|(a (b c))|a|<M-]>x|(a b c))
+flow prev close|(a (b) c)|c|<M-[>x|(a (b c)
+flow prev open|(a (b c))|c|<M-{>x|(a b c))
+flow next close|(a (b c))|b|<M-}>x|(a (b c)
+flow prev leaf head|(a b (c))|c|<M-S-b>x|(a  (c))
+flow next leaf head|(a (b) c)|a|<M-S-w>x|(a () c)
+flow prev leaf tail|(a b (c))|c|<M-S-g>x|(a  (c))
+flow next leaf tail|(a (b) c)|a|<M-S-e>x|(a () c)

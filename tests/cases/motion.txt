@@ -1,0 +1,14 @@
+# Motion cases for tests/keys_runner.sh.
+# One case per line: name | input line | cursor search pattern | normal keys | expected output
+# Keys: ( and ) = bracket motions; <M-w>/<M-b>/<M-e>/g<M-e> = element head/tail motions;
+# ]e/[e = select next/prev element. The motion is followed by x (delete char) or d]e (operator).
+# Lines starting with # and blank lines are ignored.
+move to prev bracket|(a (b c) d)|c|(x|(a b c) d)
+move to next bracket|(a (b c) d)|c|)x|(a (b c d)
+move next element head|(a b c)|a|<M-w>x|(a  c)
+move prev element head|(a b c)|c|<M-b>x|(a  c)
+move next element tail|(a bb c)|a|<M-e>x|(a b c)
+move prev element tail|(a bb c)|c|g<M-e>x|(a b c)
+select next element and delete|(if pred then else)|pred|]ex|(if pred  else)
+select prev element and delete|(if pred then else)|then|[ex|(if  then else)
+change next element|(if pred then else)|pred|d]e|(if pred  else)

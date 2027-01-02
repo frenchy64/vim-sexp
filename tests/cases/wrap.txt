@@ -1,0 +1,15 @@
+# Wrap cases for tests/keys_runner.sh.
+# One case per line: name | input line | cursor search pattern | normal keys | expected output
+# Keys: <LocalLeader> is \. Wrap commands enter insert mode; the typed text is the keys after the wrap key.
+# Element round wrap (\w \W) is excluded: its head/tail defaults are swapped (see BUGS.md).
+# Lines starting with # and blank lines are ignored.
+wrap list round head|(a b)|b|\ix|(x (a b))
+wrap list round tail|(a b c)|b|\I x|((a b c) x)
+wrap list square head|(a b)|b|\[x|[x (a b)]
+wrap list square tail|(a b)|b|\] x|[(a b) x]
+wrap list curly head|(a b)|b|\{x|{x (a b)}
+wrap list curly tail|(a b)|b|\} x|{(a b) x}
+wrap element square head|(a b c)|b|\e[x|(a [x b] c)
+wrap element square tail|(a b c)|b|\e] x|(a [b x] c)
+wrap element curly head|(a b c)|b|\e{x|(a {x b} c)
+wrap element curly tail|(a b c)|b|\e} x|(a {b x} c)

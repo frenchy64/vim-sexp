@@ -1,0 +1,10 @@
+# Swap cases for tests/keys_runner.sh.
+# One case per line: name | input line | cursor search pattern | normal keys | expected output
+# Keys: <M-h>/<M-l> = swap element backward/forward; <M-k>/<M-j> = swap list backward/forward.
+# Lines starting with # and blank lines are ignored.
+swap element forward|(a b c)|b|<M-l>|(a c b)
+swap element backward|(a b c)|c|<M-h>|(a c b)
+swap element backward at start|(a b)|a|<M-h>|(a b)
+swap element forward count 2|(a b c d)|a|2<M-l>|(b c a d)
+swap list backward|(a (b) c)|(b|<M-k>|((b) a c)
+swap list forward|((a) (b) c)|a|<M-j>|((b) (a) c)

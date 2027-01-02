@@ -4,3 +4,7 @@
 # Lines starting with # and blank lines are ignored.
 splice list|(a (b c) d)|b|\@|(a b c d)
 splice outer list|(do (x (y)))|x|\@|(do x (y))
+splice list on open bracket|(a (b c) d)|(b|\@|(a b c d)
+splice list nested once|(a (b (c d)) e)|d|\@|(a (b c d) e)
+splice top level list|(a b)|a|\@|a b
+splice empty list|(a () b)|()|\@|(a  b)

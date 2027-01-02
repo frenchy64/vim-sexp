@@ -1,0 +1,8 @@
+# Emit and capture cases for tests/keys_runner.sh.
+# One case per line: name | input line | cursor search pattern | normal keys | expected output
+# Keys: <M-S-j>/<M-S-k> = emit head/tail element; <M-S-h>/<M-S-l> = capture prev/next element.
+# Lines starting with # and blank lines are ignored.
+emit head element|(a (b c) d)|c|<M-S-j>|(a b (c) d)
+emit tail element|(a (b c) d)|b|<M-S-k>|(a (b) c d)
+capture next element|(a (b) c)|b|<M-S-l>|(a (b c))
+capture prev element|(a b (c))|c|<M-S-h>|(a (b c))
