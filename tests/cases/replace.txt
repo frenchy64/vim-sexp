@@ -1,0 +1,11 @@
+# style: single-line
+# Replace and put cases for tests/keys_runner.sh.
+# One case per line: name | input line | cursor search pattern | normal keys | expected output
+# Keys: <Plug>(...) names are used because the smart register commands are not mapped by default.
+# The contextual p/P/gp/gP fall back to Vim's builtins for atom registers (see BUGS.md), so these
+# cases use the unconditional _smart variants.
+# Lines starting with # and blank lines are ignored.
+replace element with register|(a b c)|b|yiww<Plug>(sexp_replace_smart)|(a b b)
+replace element keeping unnamed register|(a b c)|b|yiww<Plug>(sexp_replace_P_smart)|(a b b)
+put after element|(a b c)|b|yiw<Plug>(sexp_put_after)|(a bb c)
+put before element|(a b c)|c|yiw<Plug>(sexp_put_before)|(a b cc)

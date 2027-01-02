@@ -1,0 +1,12 @@
+# style: multiline
+# Multi-line clone cases for tests/keys_runner.sh.
+# Blocks: @case, @search, @keys, @input, @expect (see tests/keys_runner.sh).
+# Keys: \c = clone list. A top-level clone is multi-line by default (sexp-clone-logic).
+@case clone top-level list
+@search a
+@keys \c
+@input
+(a b)
+@expect
+(a b)
+(a b)

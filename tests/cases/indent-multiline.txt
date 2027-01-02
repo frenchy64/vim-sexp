@@ -1,0 +1,44 @@
+# style: multiline
+# Multi-line indent cases for tests/keys_runner.sh.
+# Blocks: @case, @search, @keys, @input, @expect (see tests/keys_runner.sh).
+# Keys: == = indent the surrounding list, =- = indent the top-level list.
+# Only inputs that are already correctly indented are here: Vim and Neovim disagree on
+# re-indenting misindented lines (see BUGS.md), so those cases are not in the suite.
+@case correctly indented list is unchanged
+@search b
+@keys ==
+@input
+(a
+ b)
+@expect
+(a
+ b)
+@case correctly indented nested top-level list is unchanged
+@search c
+@keys =-
+@input
+(a
+ (b
+  c))
+@expect
+(a
+ (b
+  c))
+@case [nvim] misindented top-level list re-indents
+@search a
+@keys =-
+@input
+(a
+b)
+@expect
+(a
+ b)
+@case [vim] misindented top-level list re-indents
+@search a
+@keys =-
+@input
+(a
+b)
+@expect
+(a
+b)

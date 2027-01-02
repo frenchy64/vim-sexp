@@ -1,0 +1,13 @@
+# style: multiline
+# Multi-line comment alignment cases for tests/keys_runner.sh.
+# Blocks: @case, @search, @keys, @input, @expect (see tests/keys_runner.sh).
+# Keys: \a = align comments (sexp_align_comments).
+@case align end-of-line comments
+@search a
+@keys \a
+@input
+(a ; x
+  (bb ; y))
+@expect
+(a    ; x
+  (bb ; y))

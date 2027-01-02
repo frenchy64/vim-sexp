@@ -1,3 +1,4 @@
+# style: single-line
 # Flow cases for tests/keys_runner.sh.
 # One case per line: name | input line | cursor search pattern | normal keys | expected output
 # Keys: <M-]> <M-[> <M-{> <M-}> = list flow; <M-S-b> <M-S-w> <M-S-g> <M-S-e> = leaf flow.

@@ -1,3 +1,4 @@
+# style: single-line
 # Motion cases for tests/keys_runner.sh.
 # One case per line: name | input line | cursor search pattern | normal keys | expected output
 # Keys: ( and ) = bracket motions; <M-w>/<M-b>/<M-e>/g<M-e> = element head/tail motions;

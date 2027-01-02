@@ -1,0 +1,24 @@
+# style: multiline
+# Multi-line raise cases for tests/keys_runner.sh.
+# Blocks: @case, @search, @keys, @input, @expect (see tests/keys_runner.sh).
+# Keys: \o = raise list, \O = raise element.
+@case raise list spanning lines
+@search c
+@keys \o
+@input
+(a
+  (b c)
+  d)
+@expect
+(b c)
+@case raise element spanning lines
+@search c
+@keys \O
+@input
+(a
+  (b c)
+  d)
+@expect
+(a
+  c
+  d)

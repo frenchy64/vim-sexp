@@ -1,0 +1,6 @@
+# style: single-line
+# Insert-mode bracket cases for tests/keys_runner.sh.
+# One case per line: name | input line | cursor search pattern | normal keys | expected output
+# Keys: i starts insert mode; ( is the insert-mode opening round mapping.
+# Lines starting with # and blank lines are ignored.
+insert opening round pairs|(a b)|a|i(|(() a b)

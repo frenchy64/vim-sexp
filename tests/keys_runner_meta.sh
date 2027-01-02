@@ -11,6 +11,7 @@ trap 'rm -rf "$WORK"' EXIT
 
 # Intentionally failing: the expected output is wrong on purpose.
 cat > "$WORK/bad.txt" <<'CASES'
+# style: single-line
 deliberate failure|(c)|c|\o|(intentionally-wrong)
 CASES
 
@@ -21,9 +22,12 @@ fail=0
 if [ "$status" -eq 0 ]; then
   echo "FAIL  meta: keys_runner.sh exited 0 although a case must fail"; fail=1
 fi
+if ! grep -q "^FAIL  deliberate failure$" <<< "$out"; then
+  echo "FAIL  meta: no FAIL line for deliberate failure"; fail=1
+fi
 for kind in nvim vim; do
-  if ! grep -q "^FAIL  \[$kind\] deliberate failure:" <<< "$out"; then
-    echo "FAIL  meta: no FAIL line for [$kind] deliberate failure"; fail=1
+  if ! grep -q "^      $kind: expected '(intentionally-wrong)', got " <<< "$out"; then
+    echo "FAIL  meta: no $kind result line for deliberate failure"; fail=1
   fi
 done
 if ! grep -q '^pass=0 fail=2$' <<< "$out"; then

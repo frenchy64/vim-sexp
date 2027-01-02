@@ -1,0 +1,15 @@
+# style: multiline
+# Multi-line splice cases for tests/keys_runner.sh.
+# Blocks: @case, @search, @keys, @input, @expect (see tests/keys_runner.sh).
+# Keys: \@ = splice list.
+@case splice list spanning lines
+@search b
+@keys \@
+@input
+(a
+  (b c)
+  d)
+@expect
+(a
+  b c
+  d)

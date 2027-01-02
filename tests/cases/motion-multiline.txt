@@ -1,0 +1,49 @@
+# style: multiline
+# Multi-line top-level motion cases for tests/keys_runner.sh.
+# Blocks: @case, @search, @keys, @input, @expect (see tests/keys_runner.sh).
+# [[ and ]] need each top-level form to start in column 1, which is why these are multi-line.
+# Motions then move like b/w: from inside a form they first go to that form's start.
+@case next top-level form
+@search b
+@keys ]]x
+@input
+(a
+  b)
+(c)
+@expect
+(a
+  b)
+c)
+@case previous top-level form from line two
+@search b
+@keys [[x
+@input
+(a)
+(b)
+(c)
+@expect
+(a)
+b)
+(c)
+@case previous top-level form from last form
+@search c
+@keys [[x
+@input
+(a)
+(b)
+(c)
+@expect
+(a)
+(b)
+c)
+@case two previous top-level forms from last form
+@search c
+@keys 2[[x
+@input
+(a)
+(b)
+(c)
+@expect
+(a)
+b)
+(c)

@@ -46,7 +46,22 @@ behaviours below are excluded from the suite until they are fixed.
   - Got: `x()`.
   - Expected: `(x)`.
 
-## 4. Legacy Vim without `syntax on` misdetects strings
+## 4. Re-indent results differ between Vim and Neovim
+
+- `==` and `=-` run Vim's `=` operator through the filetype's `indentexpr`
+  (`autoload/sexp.vim`, `sexp#indent`, `normal! ...=`). Each editor ships its own
+  clojure indent script, and the two disagree on these inputs:
+  - `==` on `b` in `(a\n  b)`: Neovim gives `(a\n b)`; Vim leaves `(a\n  b)` unchanged.
+  - `=-` on `(a\nb)`: Neovim gives `(a\n b)`; Vim leaves `b` at column 0.
+  - `==` on line 3 of `(a\n(b\nc))`: Neovim gives `(a\n (b\n  c))`; Vim leaves `c` at column 0.
+- Expected: the same output in both editors, which is the correct indent for the
+  Lisp layout (the first argument aligned one column in from the opening bracket).
+- Already-correct inputs are in the suite and pass in both editors. The misindented
+  input is pinned per editor with `[nvim]` and `[vim]` cases, placed next to each other
+  in `tests/cases/indent-multiline.txt`. Those cases record the current divergence, not
+  the desired output.
+
+## 5. Legacy Vim without `syntax on` misdetects strings
 
 - With `syntax on` both editors handle strings correctly. The test runner's
   init file did not enable syntax, so this was a harness gap, and the runner now
@@ -59,12 +74,20 @@ behaviours below are excluded from the suite until they are fixed.
   - Expected: `(a "x y" e)`.
 - Neovim passes these cases without syntax highlighting.
 
-## Not covered by the suite
+## Coverage notes
 
-- `<LocalLeader>p`/`P`/`gp`/`gP` (put and replace): unmapped by default, so Vim's
-  builtins apply. The `sexp_put_*` and `sexp_replace*` commands are opt-in through
-  `g:sexp_mappings`.
-- Top-level motions `[[` and `]]`: they need brackets in column 1, which the
-  one-line-per-case format cannot express.
-- Indent (`==`, `=-`), comment alignment, and insert-mode mappings: the one-line
-  format can't show a re-indent or a comment realignment.
+Covered now:
+- Top-level `[[`/`]]` motions (multi-line files, since they need column-1 brackets).
+  On a single line with no column-1 bracket they do nothing.
+- `_smart` put and replace (`<Plug>(sexp_put_*)`, `<Plug>(sexp_replace*)`).
+- Insert-mode opening round bracket (`i(`).
+- Comment alignment (`\a`), multi-line raise, splice and clone.
+- Indent, for already-correct inputs only (see bug 4).
+
+Still not covered:
+- Contextual `p`, `P`, `gp`, `gP` with list registers. For atom registers they fall
+  back to Vim's builtins by design (`sexp-regput-contextual-smart-commands`), so
+  the fallback is not a bug.
+- Insert-mode closing brackets, quotes, and bracket-pair behaviour inside strings.
+- `<LocalLeader><p` and `<LocalLeader>>p` (put at list head and tail).
+- Comment alignment options (`\A`, and cost weights).
