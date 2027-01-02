@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Run every test under tests/: the raise suite and the meta test of the runner.
+# Run every test under tests/: the keys suite and the meta test of the runner.
 # Uses GNU parallel to run them at once when installed (output kept in order);
 # otherwise runs them one after the other.
 # Usage: ./test.sh [-v]   (-v is passed through to the suites)
 set -u
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/tests" && pwd)"
-TESTS=(raise_runner.sh raise_runner_meta.sh)
+TESTS=(keys_runner.sh keys_runner_meta.sh)
 
 run_one() {
   echo "== $1"

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Integration tests: raising a list/element must replace the surrounding form exactly.
-# Each case in tests/raise_cases.txt runs in neovim and in legacy Vim against this checkout.
+# Integration tests: sexp key sequences (raise, splice, ...) must produce the exact expected text.
+# Each case in tests/cases/*.txt runs in neovim and in legacy Vim against this checkout.
 # Each editor is started once; it runs every case in sequence from a generated script.
 #
-# Usage: tests/raise_runner.sh [-v]
+# Usage: tests/keys_runner.sh [-v]
 #   -v  also print passing cases
 
 set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CASES_FILE="${RAISE_CASES_FILE:-$ROOT/tests/raise_cases.txt}"
+CASES_DIR="${KEYS_CASES_DIR:-$ROOT/tests/cases}"
 VERBOSE=0
 [ "${1:-}" = "-v" ] && VERBOSE=1
 
@@ -33,14 +33,16 @@ vim_quote() {
   printf "'%s'" "$s"
 }
 
-# Parse the case file into parallel arrays.
+# Parse every cases/*.txt file (one per operator) into parallel arrays.
 names=(); inputs=(); pats=(); keyseqs=(); expecteds=()
+for CASES_FILE in "$CASES_DIR"/*.txt; do
 while IFS= read -r line; do
   case "$line" in ''|'#'*) continue ;; esac
   IFS='|' read -r name input pat keys expected <<< "$line"
   names+=("$name"); inputs+=("$input"); pats+=("$pat")
   keyseqs+=("$keys"); expecteds+=("$expected")
 done < "$CASES_FILE"
+done
 
 n_cases=${#names[@]}
 

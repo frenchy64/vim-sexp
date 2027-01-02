@@ -1,0 +1,6 @@
+# Splice cases for tests/keys_runner.sh.
+# One case per line: name | input line | cursor search pattern | normal keys | expected output
+# Keys: \@ = splice list (sexp_splice_list, default <LocalLeader> is \).
+# Lines starting with # and blank lines are ignored.
+splice list|(a (b c) d)|b|\@|(a b c d)
+splice outer list|(do (x (y)))|x|\@|(do x (y))

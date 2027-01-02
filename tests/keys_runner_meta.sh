@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Meta regression test for the raise test runner: verify that tests/raise_runner.sh
+# Meta regression test for the keys runner: verify that tests/keys_runner.sh
 # actually reports failures.
-# Feeds raise_runner.sh a cases file containing one deliberately wrong expectation and
+# Feeds keys_runner.sh a cases directory containing one deliberately wrong expectation and
 # asserts that the run exits nonzero and reports that case as FAIL.
 set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -10,16 +10,16 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 # Intentionally failing: the expected output is wrong on purpose.
-cat > "$WORK/cases.txt" <<'CASES'
+cat > "$WORK/bad.txt" <<'CASES'
 deliberate failure|(c)|c|\o|(intentionally-wrong)
 CASES
 
-out=$(RAISE_CASES_FILE="$WORK/cases.txt" "$ROOT/tests/raise_runner.sh" 2>&1)
+out=$(KEYS_CASES_DIR="$WORK" "$ROOT/tests/keys_runner.sh" 2>&1)
 status=$?
 
 fail=0
 if [ "$status" -eq 0 ]; then
-  echo "FAIL  meta: raise_runner.sh exited 0 although a case must fail"; fail=1
+  echo "FAIL  meta: keys_runner.sh exited 0 although a case must fail"; fail=1
 fi
 for kind in nvim vim; do
   if ! grep -q "^FAIL  \[$kind\] deliberate failure:" <<< "$out"; then
@@ -31,6 +31,6 @@ if ! grep -q '^pass=0 fail=2$' <<< "$out"; then
 fi
 
 if [ "$fail" -eq 0 ]; then
-  echo "PASS  meta: raise_runner.sh reports an intentional failure (exit=$status)"
+  echo "PASS  meta: keys_runner.sh reports an intentional failure (exit=$status)"
 fi
 exit "$fail"
