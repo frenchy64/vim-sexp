@@ -56,6 +56,13 @@ let s:filetype_macro_characters = {
     \ 'janet':   "|'~,;@",
     \ }
 let s:default_macro_characters = s:filetype_macro_characters['scheme']
+" Multi-character macro tokens, longest first. Their characters need not all be macro
+" characters: Clojure's reader conditionals '#?' and '#?@' have '?' in addition to the '#'
+" and '@' that are. A token is one unit of a macro run, so '#?(' has the same leading macro
+" run as '#(' and the list it prefixes includes all of it.
+let s:filetype_macro_tokens = {
+    \ 'clojure': ['#?@', '#?'],
+    \ }
 let s:pairs = {
     \ '(': ')',
     \ '[': ']',
@@ -130,11 +137,6 @@ function! s:macro_chars()
         \ &filetype,
         \ get(s:filetype_macro_characters, &filetype,
         \   &lisp ? s:default_macro_characters : ''))
-endfunction
-
-" Make a 'very magic' character class from input characters.
-function! s:vm_cc(chars)
-    return '[' . substitute(a:chars, '[^[0-9a-zA-Z_]]', '\\&', 'g') . ']'
 endfunction
 
 """ PRE/POST COMMAND CALLBACKS/CACHE {{{1
@@ -456,39 +458,60 @@ endfunction
 " 1 for end. Returns [0, 0, 0, 0] if not currently in a macro character
 " sequence or no macro characters are defined for the current filetype.
 function! s:current_macro_character_terminal(end)
-    let macro = s:macro_chars()
+    let [_b, line, col, _o] = getpos('.')
+    return s:macro_run_terminal(line, col, a:end)
+endfunction
 
-    if empty(macro)
-        return [0, 0, 0, 0]
-    endif
+" Macro runs are scanned as units: a unit is a macro token (see s:filetype_macro_tokens)
+" or a single macro character. Byte indices throughout, as with getline() and strpart().
 
-    let [_b, cursorline, cursorcol, _o] = getpos('.')
-
-    if stridx(macro, getline(cursorline)[cursorcol - 1]) < 0
-        return [0, 0, 0, 0]
-    endif
-
-    let termline = cursorline
-    let termcol = cursorcol
-
-    while 1
-        let [line, col] = s:findpos('\v.', a:end, cursorline)
-
-        if line < 1 | break | endif
-
-        if stridx(macro, getline(line)[col - 1]) >= 0
-            let termline = line
-            let termcol = col
-            " Important TODO: Consider pros/cons of use of cursor() rather than
-            " s:setcursor(), or setpos('.').
-            keepjumps call cursor(line, col)
-        else
-            break
+" Length of the unit that starts (dir > 0) or ends (dir < 0) at byte index i of text, or 0
+" if there is none.
+function! s:macro_unit_len(text, i, dir)
+    for tok in s:macro_tokens()
+        let first = a:dir > 0 ? a:i : a:i - len(tok) + 1
+        if first >= 0 && strpart(a:text, first, len(tok)) ==# tok
+            return len(tok)
         endif
-    endwhile
+    endfor
+    return a:i >= 0 && a:i < len(a:text)
+        \ && stridx(s:macro_chars(), a:text[a:i]) >= 0 ? 1 : 0
+endfunction
 
-    keepjumps call cursor(cursorline, cursorcol)
-    return [0, termline, termcol, 0]
+" Index just past the macro run that starts at byte index i of text, or i if there is none.
+function! s:macro_run_after(text, i)
+    let j = a:i
+    while 1
+        let n = s:macro_unit_len(a:text, j, 1)
+        if !n | return j | endif
+        let j += n
+    endwhile
+endfunction
+
+" Position of the start (end=0) or end (end=1) of the macro run containing the character at
+" byte col of line, as [0, line, col, 0]; [0, 0, 0, 0] if that character is not in one.
+" The character may be the tail of a token (the '?' of '#?'), not only a macro character.
+function! s:macro_run_terminal(line, col, end)
+    let text = getline(a:line)
+    let start = a:col - 1
+    let n = s:macro_unit_len(text, start, -1)
+    if !n
+        return [0, 0, 0, 0]
+    endif
+    let start -= n
+    while 1
+        let n = s:macro_unit_len(text, start, -1)
+        if !n | break | endif
+        let start -= n
+    endwhile
+    " start is now the 0-based index just before the run; the run's first byte is start + 1.
+    let start += 1
+    return [0, a:line, a:end ? s:macro_run_after(text, start) : start + 1, 0]
+endfunction
+
+" Return the multi-character macro tokens for the current filetype, longest first.
+function! s:macro_tokens()
+    return get(s:filetype_macro_tokens, &filetype, [])
 endfunction
 
 " Return range as [start,end] for element under the cursor, else [nullpos, nullpos].
@@ -568,16 +591,23 @@ function! sexp#current_element_terminal(end)
         let pos = s:current_atom_terminal(a:end)
     endif
 
-    if !include_macro_characters || pos[1] < 1 || pos[2] <= 1
-        return pos
-    else
-        " Move cursor to left of start position and soak up any leading macro
-        " characters
-        keepjumps call cursor(pos[1], pos[2] - 1)
-        let pre = s:current_macro_character_terminal(0)
-        keepjumps call cursor(line, col)
-        return pre[1] > 0 ? pre : pos
+    return include_macro_characters ? s:with_macro_prefix(pos) : pos
+endfunction
+
+" Return pos extended back over any macro characters (and tokens) immediately preceding it,
+" e.g., the '#' of '#(' or '#?(', or pos itself if there are none.
+function! s:with_macro_prefix(pos)
+    if a:pos[1] < 1 || a:pos[2] <= 1
+        return a:pos
     endif
+    let pre = s:macro_run_terminal(a:pos[1], a:pos[2] - 1, 0)
+    return pre[1] > 0 ? pre : a:pos
+endfunction
+
+" Extend the visual marks' start back over any macro characters preceding it.
+function! s:extend_marks_over_macro_prefix()
+    let [s, e] = s:get_visual_marks()
+    call s:set_visual_marks([s:with_macro_prefix(s), e])
 endfunction
 
 " Return s:nearest_bracket() iff the adjacent-element scan that produced the provided
@@ -1994,11 +2024,11 @@ endfunction
 "  2 => on list opening bracket
 "  3 => on list closing bracket
 function! s:is_list(line, col)
-    let chars = getline(a:line)[a:col - 1:]
-    let maybe = chars =~#
-        \ '\v^' . s:vm_cc(s:macro_chars()) . '*%(' . s:opening_bracket . ')'
-        \ ? chars[0] =~# s:opening_bracket ? 2 : 1
-        \ : chars =~# '\v^%(' . s:closing_bracket . ')' ? 3 : 0
+    let text = getline(a:line)
+    let after_macros = s:macro_run_after(text, a:col - 1)
+    let maybe = text[after_macros:] =~# '\v^%(' . s:opening_bracket . ')'
+        \ ? after_macros == a:col - 1 ? 2 : 1
+        \ : text[a:col - 1:] =~# '\v^%(' . s:closing_bracket . ')' ? 3 : 0
     " Extra test needed to ensure we're not fooled by spurious brackets within
     " ignored region.
     return maybe && !s:is_rgn_type('str_com_chr', a:line, a:col)
@@ -7333,11 +7363,16 @@ function! sexp#raise(state, mode, func, ...)
         " Will be caught by docount_stateful().
         throw 'sexp-done'
     endif
-    " Re-select the element(s) to be raised.
+    " Re-select the element(s) to be raised, with their macro characters (e.g., the '#' of
+    " '#(%)').
     " Assumption: s:nearest_bracket() didn't alter visual marks.
+    call s:extend_marks_over_macro_prefix()
     call s:select_current_marks(a:mode)
     normal! d
-    call sexp#select_current_list('n', 0, 0, 1)
+    " Select the parent list with its macro characters (same reason as above).
+    call s:set_marks_around_current_list('n', 0, 0)
+    call s:extend_marks_over_macro_prefix()
+    call s:select_current_marks('n')
     normal! p
     " Set marks around raised target (pasted text).
     call s:set_visual_marks([getpos("'["), getpos("']")])
