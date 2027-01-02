@@ -1,0 +1,8 @@
+# Raise regression cases for test/raise_reader_prefix.sh.
+# One case per line: name | input line | cursor search pattern | normal keys | expected output
+# Keys: \o = raise list (sexp_raise_list), \O = raise element (sexp_raise_element).
+# Lines starting with # and blank lines are ignored.
+plain nested list|(do (x (y)))|y|\o|(do (y))
+plain list raise|(a b (c))|c|\o|(c)
+plain element raise|(do (x (y)))|y|\O|(do (x y))
+plain element raise in list|(a b (c))|c|\O|(a b c)
