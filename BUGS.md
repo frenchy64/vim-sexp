@@ -74,6 +74,32 @@ behaviours below are excluded from the suite until they are fixed.
   - Expected: `(a "x y" e)`.
 - Neovim passes these cases without syntax highlighting.
 
+## 6. Insert-mode closing bracket is not inserted when unpaired
+
+- Docs (INSERT MODE MAPPINGS): `)` inserts a closing bracket if the corresponding
+  opening bracket is unpaired.
+- Top-level atoms, with no enclosing list, insert nothing in either editor:
+  - `a b` with `A)` gives `a b` (expected `a b)`).
+  - `(a) b` with cursor on `b` and `a)` gives `(a) b` (expected `(a) b)`).
+- Inside an unclosed list, the editors differ: `(a b` with `A)` gives `(a b)` in
+  Vim but `(a b` in Neovim.
+- Excluded from the suite. Cases where the bracket is paired, or inside a string,
+  pass and are in `tests/cases/insert-brackets.txt`.
+
+## 7. Top-level comment alignment (`\A`) depends on the cursor
+
+- Docs (`sexp_align_comments_top`): `\A` aligns trailing comments in the current
+  top-level list, without moving the cursor.
+- The same three-line input gives different output depending on the cursor:
+  - Input `(a ; x`, ` bbbbbb ;yy`, ` c ;zzz)`, cursor on `a`: only the first
+    comment is padded (`(a    ; x`), the other two lines are unchanged.
+  - Same input, cursor on `c`: the first line is unchanged and `c    ;zzz)` is padded.
+- With cursor on `bb` in `(a ; x`, `  (bb ; y))`, only the inner `(bb ; y)`
+  comment is padded, not the outer one.
+- Both editors give the same output, so this is not a Vim/Neovim divergence.
+- Not pinned in the suite: the expected output has not been derived from the docs
+  yet, so no case is added.
+
 ## Coverage notes
 
 Covered now:
@@ -83,11 +109,14 @@ Covered now:
 - Insert-mode opening round bracket (`i(`).
 - Comment alignment (`\a`), multi-line raise, splice and clone.
 - Indent, for already-correct inputs only (see bug 4).
+- Contextual `p`, `P`, `gp`, `gP` with list registers (`tests/cases/put-list.txt`).
+  Atom registers fall back to Vim's builtins by design.
+- `<LocalLeader><p` and `<LocalLeader>>p` (put at list head and tail).
+- Insert-mode opening brackets in strings, quotes, and `<BS>` on adjacent pairs
+  (`tests/cases/insert-brackets.txt`).
 
 Still not covered:
-- Contextual `p`, `P`, `gp`, `gP` with list registers. For atom registers they fall
-  back to Vim's builtins by design (`sexp-regput-contextual-smart-commands`), so
-  the fallback is not a bug.
-- Insert-mode closing brackets, quotes, and bracket-pair behaviour inside strings.
-- `<LocalLeader><p` and `<LocalLeader>>p` (put at list head and tail).
-- Comment alignment options (`\A`, and cost weights).
+- Cost weights and other alignment options (`g:sexp_aligncom_*`). These need a
+  case style that sets variables per case, which the runner does not have yet.
+- `\A`: blocked by bug 7.
+- Insert-mode closing brackets outside strings: blocked by bug 6.

@@ -1,0 +1,10 @@
+# style: single-line
+# Contextual put and replace with a list register (not an atom). Keys yank the list
+# with yaf, then move to the target with a search. Keys: \< = <LocalLeader><, \> = <LocalLeader>>.
+# Fields: name|input|cursor pattern|normal keys|expected output
+list-put-after-atom|(c) (a b)|c|yaf/b<CR>p|(c) (a b (c))
+list-put-before-atom|(c) (a b)|c|yaf/b<CR>P|(c) (a (c) b)
+list-put-head-list|(c) (a b)|c|yaf/b<CR>\<p|(c) ((c) a b)
+list-put-tail-list|(c) (a b)|c|yaf/a<CR>\>p|(c) (a b (c))
+list-gp-replace|(c) (a b)|c|yaf/b<CR>gp|(c) (a (c))
+list-gP-replace|(c) (a b)|c|yaf/b<CR>gP|(c) (a (c))

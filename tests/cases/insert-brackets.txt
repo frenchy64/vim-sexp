@@ -1,0 +1,10 @@
+# style: single-line
+# Insert-mode bracket and quote behaviour. Keys type into insert mode, <Esc> leaves it.
+# Fields: name|input|cursor pattern|normal keys|expected output
+insert-close-paired-jumps|(a b)|a|i)<Esc>|(a b)
+insert-close-in-string|"x y"|x|i)<Esc>|")x y"
+insert-open-in-string|"x y"|x|i(<Esc>|"(x y"
+insert-quote-in-string|"x y"|x|i"<Esc>|""x y"
+insert-quote-pair|a b|a|i"<Esc>|"" a b
+insert-bs-empty-pair|()|(|a<BS><Esc>|
+insert-bs-empty-quotes|""|"|a<BS><Esc>|
